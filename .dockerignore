@@ -1,0 +1,8 @@
+node_modules
+dist
+.git
+.env
+.aistudio
+uploads
+public/assets/aistudio
+public/*.zip

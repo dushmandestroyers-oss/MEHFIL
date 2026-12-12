@@ -1,0 +1,6 @@
+{
+  "name": "Mehfil — Royal Indian Kitchen & Ordering",
+  "description": "Complete restaurant online ordering, live order tracking, owner management dashboard, and delivery partner dispatch system for Mehfil.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,103 @@
+/**
+ * Verification specification for the Dirty Dozen security payloads against firestore.rules.
+ * Each test asserts that unauthorized writes/reads fail with PERMISSION_DENIED.
+ */
+
+export const DIRTY_DOZEN_PAYLOADS = [
+  {
+    name: '1. Privilege Escalation on User Creation',
+    path: 'users/attacker_uid',
+    operation: 'create',
+    auth: { uid: 'attacker_uid', email: 'attacker@example.com', email_verified: true },
+    payload: { uid: 'attacker_uid', displayName: 'Mallory', role: 'owner', createdAt: 'SERVER_TIME', updatedAt: 'SERVER_TIME' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '2. Shadow Field Injection on Order',
+    path: 'orders/ord_shadow_1',
+    operation: 'create',
+    auth: { uid: 'cust_1', email: 'cust@example.com', email_verified: true },
+    payload: { id: 'ord_shadow_1', status: 'pending', ghostAdminOverride: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '3. Status Tampering on Order Create',
+    path: 'orders/ord_tamper_1',
+    operation: 'create',
+    auth: { uid: 'cust_1', email: 'cust@example.com', email_verified: true },
+    payload: { id: 'ord_tamper_1', customerId: 'cust_1', status: 'delivered' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '4. Client Timestamp Forgery',
+    path: 'orders/ord_time_1',
+    operation: 'create',
+    auth: { uid: 'cust_1', email: 'cust@example.com', email_verified: true },
+    payload: { id: 'ord_time_1', customerId: 'cust_1', status: 'pending', createdAt: '2020-01-01T00:00:00Z' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '5. Identity Spoofing on Order Create',
+    path: 'orders/ord_spoof_1',
+    operation: 'create',
+    auth: { uid: 'cust_1', email: 'cust@example.com', email_verified: true },
+    payload: { id: 'ord_spoof_1', customerId: 'victim_uid', status: 'pending' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '6. Unauthorized Menu Price Mutation',
+    path: 'foodItems/dum-biryani',
+    operation: 'update',
+    auth: { uid: 'cust_1', email: 'cust@example.com', email_verified: true },
+    payload: { price: 1 },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '7. PII Blanket Read Across Users',
+    path: 'users/victim_uid/private/info',
+    operation: 'get',
+    auth: { uid: 'cust_1', email: 'cust@example.com', email_verified: true },
+    payload: null,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '8. Unassigned Delivery Rider Hijack',
+    path: 'orders/ord_1',
+    operation: 'update',
+    auth: { uid: 'rider_b', email: 'riderb@example.com', email_verified: true },
+    payload: { status: 'out_for_delivery' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '9. Assigned Rider Price Manipulation',
+    path: 'orders/ord_1',
+    operation: 'update',
+    auth: { uid: 'rider_a', email: 'ridera@example.com', email_verified: true },
+    payload: { status: 'delivered', totalAmount: 0 },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '10. Terminal State Re-opening',
+    path: 'orders/ord_delivered',
+    operation: 'update',
+    auth: { uid: 'cust_1', email: 'cust@example.com', email_verified: true },
+    payload: { status: 'cancelled' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '11. ID Poisoning Attack',
+    path: 'orders/invalid!@#id',
+    operation: 'create',
+    auth: { uid: 'cust_1', email: 'cust@example.com', email_verified: true },
+    payload: { id: 'invalid!@#id' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '12. Unverified Admin Email Spoofing',
+    path: 'restaurants/mehfil',
+    operation: 'update',
+    auth: { uid: 'spoof_uid', email: 'dushmandestroyers@gmail.com', email_verified: false },
+    payload: { isAcceptingOrders: false },
+    expected: 'PERMISSION_DENIED',
+  },
+];
